@@ -4,64 +4,72 @@ Este documento describe el modelo de entidades de seguridad de la aplicación, e
 
 ## Diagrama de Entidades de Seguridad
 
-```mermaid
-ERD
-    Security_Users {
-        int Id_User PK "auto-increment"
-        string Nombres
-        string Estado
-        string Descripcion
-        string Password
-        string Mail
-        string Token
-        datetime Token_Date
-        datetime Token_Expiration_Date
-        datetime Password_Expiration_Date
-    }
+```plantuml
+@startuml
+entity Security_Users {
+    + Id_User: int <<PK, auto-increment>>
+    --
+    Nombres: string
+    Estado: string
+    Descripcion: string
+    Password: string
+    Mail: string
+    Token: string
+    Token_Date: datetime
+    Token_Expiration_Date: datetime
+    Password_Expiration_Date: datetime
+}
 
-    Security_Roles {
-        int Id_Role PK "auto-increment"
-        string Descripcion
-        string Estado
-    }
+entity Security_Roles {
+    + Id_Role: int <<PK, auto-increment>>
+    --
+    Descripcion: string
+    Estado: string
+}
 
-    Security_Permissions {
-        int Id_Permission PK "auto-increment"
-        string Descripcion
-        string Detalles
-        string Estado
-    }
+entity Security_Permissions {
+    + Id_Permission: int <<PK, auto-increment>>
+    --
+    Descripcion: string
+    Detalles: string
+    Estado: string
+}
 
-    Security_Users_Roles {
-        int Id_User PK, FK
-        int Id_Role PK, FK
-        string Estado
-    }
+entity Security_Users_Roles {
+    + Id_User: int <<PK, FK>>
+    + Id_Role: int <<PK, FK>>
+    --
+    Estado: string
+}
 
-    Security_Permissions_Roles {
-        int Id_Role PK, FK
-        int Id_Permission PK, FK
-        string Estado
-    }
+entity Security_Permissions_Roles {
+    + Id_Role: int <<PK, FK>>
+    + Id_Permission: int <<PK, FK>>
+    --
+    Estado: string
+}
 
-    Tbl_Profile {
-        int Id_Perfil PK "auto-increment"
-        string Nombres
-        string Apellidos
-        datetime FechaNac
-        int IdUser FK
-        string Sexo
-        string Foto
-        string DNI
-        string Correo_institucional
-        string Estado
-    }
+entity Tbl_Profile {
+    + Id_Perfil: int <<PK, auto-increment>>
+    --
+    Nombres: string
+    Apellidos: string
+    FechaNac: datetime
+    IdUser: int <<FK>>
+    Sexo: string
+    Foto: string
+    DNI: string
+    Correo_institucional: string
+    Estado: string
+}
 
-    Security_Users ||--o{ Tbl_Profile : "tiene"
-    Security_Users ||--o{ Security_Users_Roles : "tiene"
-    Security_Roles ||--o{ Security_Users_Roles : "tiene"
-    Security_Roles ||--o{ Security_Permissions_Roles : "tiene"
-    Security_Permissions ||--o{ Security_Permissions_Roles : "tiene"
+Security_Users "1" -- "0..*" Tbl_Profile : tiene
+Security_Users "1" -- "0..*" Security_Users_Roles : tiene
+Security_Roles "1" -- "0..*" Security_Users_Roles : tiene
+Security_Roles "1" -- "0..*" Security_Permissions_Roles : tiene
+Security_Permissions "1" -- "0..*" Security_Permissions_Roles : tiene
+
+@enduml
 ```
 
 ## Explicación de las Entidades y Aspectos de Seguridad
