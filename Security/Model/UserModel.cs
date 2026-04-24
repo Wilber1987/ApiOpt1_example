@@ -10,5 +10,6 @@ namespace ETLService.Security.Model
         public string username { get; set; }
         public string password { get; set; }
         public List<Permissions> Permissions { get; set; } = new List<Permissions>();
+        public DateTime? password_Expiration_Date { get;  set; }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ETLService.Security.Adapters;
 using ETLService.Security.Model;
 
 namespace ETLService.Security
@@ -9,7 +10,7 @@ namespace ETLService.Security
     public class AuthNetCore
     {
         // Mock data de ejemplo
-        private static readonly List<UserModel> _users = new List<UserModel>
+        public static readonly List<UserModel> _users = new List<UserModel>
         {
             new UserModel { username = "testuser", password = "testpassword", Permissions = { Permissions.CanViewUsers, Permissions.CanViewReports } },
             new UserModel { username = "admin", password = "admin", Permissions = { Permissions.CanViewUsers, Permissions.CanEditUsers, Permissions.CanDeleteUsers, Permissions.CanViewReports, Permissions.CanGenerateReports } }
@@ -18,12 +19,12 @@ namespace ETLService.Security
         // Mock de sesiones activas
         private static readonly Dictionary<string, UserModel> _activeSessions = new Dictionary<string, UserModel>();
 
-        internal static bool Authenticate(string? sessionKey)
+        public static bool Authenticate(string? sessionKey)
         {
             return !string.IsNullOrEmpty(sessionKey) && _activeSessions.ContainsKey(sessionKey);
         }
 
-        internal static object ClearSeason(string? sessionKey)
+        public static object ClearSeason(string? sessionKey)
         {
             if (!string.IsNullOrEmpty(sessionKey) && _activeSessions.ContainsKey(sessionKey))
             {
@@ -32,21 +33,20 @@ namespace ETLService.Security
             return true;
         }
 
-        internal static object Login(UserModel inst, string? sessionKey)
+        public static object Login(UserModel inst, string? sessionKey)
         {
             var user = _users.FirstOrDefault(u => u.username == inst.username && u.password == inst.password);
             if (user == null)
             {
                 return null; // Credenciales inválidas
             }
-
-            // Generar una nueva sessionKey simple para el ejemplo
+            var userEntity =  UserModelBuilder.build(user);           // Generar una nueva sessionKey simple para el ejemplo
             string newSessionKey = Guid.NewGuid().ToString();
             _activeSessions[newSessionKey] = user;
             return new { SessionKey = newSessionKey, User = user };
         }
 
-        internal static object RecoveryPassword(string username)
+        public static object RecoveryPassword(string username)
         {
             // Simulación de recuperación de contraseña (en un escenario real, esto enviaría un correo, etc.)
             var user = _users.FirstOrDefault(u => u.username == username);
@@ -63,7 +63,7 @@ namespace ETLService.Security
             return Authenticate(sessionKey);
         }
 
-        internal static bool HavePermission(string? token, Permissions[] permissionsList)
+        public static bool HavePermission(string? token, Permissions[] permissionsList)
         {
             if (string.IsNullOrEmpty(token) || !_activeSessions.TryGetValue(token, out var user))
             {
@@ -74,7 +74,7 @@ namespace ETLService.Security
             return permissionsList.Any(rp => user.Permissions.Contains(rp));
         }
 
-        internal static object User(string? token)
+        public static object User(string? token)
         {
             if (_activeSessions.TryGetValue(token, out var user))
             {

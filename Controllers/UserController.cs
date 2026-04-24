@@ -46,7 +46,7 @@ namespace ETLService.Controllers
         }
 
         [HttpPut]
-         [AuthController(Permissions.CanEditUsers)]
+        [AuthController(Permissions.CanEditUsers)]
         public IActionResult UpdateUser(User user)
         {
             var existingUser = _users.FirstOrDefault(u => user.Name == u.Name);
